@@ -1,0 +1,10 @@
+# Build artifacts
+extension/*.vsix
+node_modules/
+
+# Local workspace content (mounted into the container)
+workspace/
+
+# Logs / runtime
+*.log
+.DS_Store

@@ -1,0 +1,43 @@
+# CodeForge Server — code-server with the CodeForge AI extension.
+#
+# Usage:
+#   docker compose up -d
+#   # open http://localhost:8080  (password printed in `docker compose logs`)
+#
+# Set your own password:
+#   PASSWORD=yourpass docker compose up -d
+#
+# Or use a hashed password (recommended for production):
+#   HASHED_PASSWORD=$(code-server hash-password) docker compose up -d
+
+services:
+  codeforge-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: codeforge-server:latest
+    container_name: codeforge-server
+    restart: unless-stopped
+    ports:
+      - "8080:8443"
+    environment:
+      # Set PASSWORD or HASHED_PASSWORD. If neither is set, a random password
+      # is generated and printed to the container logs on first start.
+      PASSWORD: ${PASSWORD:-}
+      HASHED_PASSWORD: ${HASHED_PASSWORD:-}
+      # Workspace folder opened by code-server.
+      WORKSPACE: /home/coder/project
+    volumes:
+      # Persist code-server config, extensions and user data across rebuilds.
+      - codeforge-data:/config
+      # Mount your project here (read-write). Change the host path as needed.
+      - ./workspace:/home/coder/project
+    healthcheck:
+      test: ["CMD", "curl", "-fk", "https://localhost:8443/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  codeforge-data:

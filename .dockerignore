@@ -1,0 +1,6 @@
+.git
+workspace
+node_modules
+*.log
+*.md
+!README.md
